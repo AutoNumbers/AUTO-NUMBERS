@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTO NUMBERS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif;padding:18px}
+h1{text-align:center;font-size:27px;letter-spacing:1px}
+.sub{text-align:center;color:#888;font-size:12px}
+.card{background:#171717;border-radius:18px;padding:18px;margin:20px 0}
+.plate{background:#f5f5f5;color:#111;border-radius:7px;padding:13px 5px;display:flex;justify-content:center;align-items:center;font-size:clamp(20px,7vw,32px);font-weight:bold;gap:5px}
+.region{background:#2459b8;color:white;padding:7px 5px;text-align:center;font-size:18px}
+.region small{display:block;font-size:9px}
+button,select{width:100%;border:0;border-radius:10px;padding:14px;font-size:15px;margin-top:12px}
+button{background:#1769d2;color:white;font-weight:bold}
+button:disabled{opacity:.6}
+select{background:#292929;color:white}
+.status{text-align:center;color:#aaa;font-size:12px;margin:13px}
+.bar{height:5px;background:#333;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;background:#38aaff;transition:width .12s}
+.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:25px}
+.tab{padding:12px 2px;text-align:center;border-radius:25px;color:#ddd;font-size:10px}
+.tab.active{background:#303030;color:#2992ff}
+.tab .ico{font-size:21px;display:block;margin-bottom:7px}
+.item{background:#202020;border-radius:9px;padding:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>AUTO NUMBERS</h1>
+<div class="sub">RUSSIAN PLATE GENERATOR</div>
+
+<div class="card">
+<h3 style="text-align:center">ТВОЙ НОМЕР</h3>
+<div class="plate">
+<span id="plate">А 777 АА</span>
+<div class="region"><span id="region">95</span><small>🇷🇺 RUS</small></div>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="status" id="status">ГОТОВ К ГЕНЕРАЦИИ</div>
+
+<label>Регион России</label>
+<select id="regionSelect"></select>
+
+<button id="generate" onclick="generate()">⚡ СГЕНЕРИРОВАТЬ НОМЕР</button>
+<button onclick="savePlate()">☆ СОХРАНИТЬ НОМЕР</button>
+</div>
+
+<div id="content"></div>
+
+<div class="menu">
+<div class="tab active" onclick="showTab('Генератор',this)"><span class="ico">▦</span>Генератор</div>
+<div class="tab" onclick="showTab('Редкость',this)"><span class="ico">💎</span>Редкость</div>
+<div class="tab" onclick="showTab('История',this)"><span class="ico">◷</span>История</div>
+<div class="tab" onclick="showTab('Настройки',this)"><span class="ico">⚙</span>Настройки</div>
+<div class="tab" onclick="showTab('Онлайн топ',this)"><span class="ico">🏆</span>Онлайн топ</div>
+</div>
+
+<script>
+const regions=["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","82","83","86","87","89","92","95","102","116","123","124","125","136","150","152","154","161","163","164","166","177","178","190","196","199","777","797","799","977"];
+const letters="АВЕКМНОРСТУХ";
+let history=[],collection=[],busy=false;
+const select=document.getElementById("regionSelect");
+regions.forEach(r=>{let o=document.createElement("option");o.value=r;o.textContent=r;select.appendChild(o)});
+select.value="95";
+select.onchange=()=>document.getElementById("region").textContent=select.value;
+
+function randomPlate(){
+let pick=()=>letters[Math.floor(Math.random()*letters.length)];
+return pick()+" "+String(Math.floor(Math.random()*1000)).padStart(3,"0")+" "+pick()+pick();
+}
+function generate(){
+if(busy)return;
+busy=true;
+let btn=document.getElementById("generate"),fill=document.getElementById("fill");
+let status=document.getElementById("status");
+btn.disabled=true;btn.textContent="СКАНИРОВАНИЕ...";
+status.textContent="⚡ СВЕТОВОЕ СКАНИРОВАНИЕ...";
+let n=0;
+let timer=setInterval(()=>{
+n++;
+document.getElementById("plate").textContent=randomPlate();
+fill.style.width=(n*10)+"%";
+if(n>=10){
+clearInterval(timer);
+let result=randomPlate();
+document.getElementById("plate").textContent=result;
+history.unshift(result+" · "+select.value);
+status.textContent="НОМЕР НАЙДЕН!";
+btn.disabled=false;btn.textContent="⚡ СГЕНЕРИРОВАТЬ НОМЕР";
+busy=false;
+render();
+}
+},140);
+}
+function savePlate(){
+let p=document.getElementById("plate").textContent+" · "+select.value;
+collection.unshift(p);render();
+alert("Номер добавлен в коллекцию!");
+}
+function render(){
+document.getElementById("content").innerHTML=
+"<div class='item'>📚 В истории: "+history.length+"</div>"+
+"<div class='item'>⭐ В коллекции: "+collection.length+"</div>";
+}
+function showTab(name,el){
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+el.classList.add("active");
+let content=document.getElementById("content");
+if(name==="История")content.innerHTML="<h3>История</h3>"+(history.map(x=>"<div class='item'>"+x+"</div>").join("")||"Пока пусто");
+if(name==="Редкость")content.innerHTML="<h3>Редкость номеров</h3><div class='item'>Обычный — 70%</div><div class='item'>Редкий — 20%</div><div class='item'>Эпический — 7%</div><div class='item'>Мифический — 2,5%</div><div class='item'>Легендарный — 0,5%</div>";
+if(name==="Настройки")content.innerHTML="<h3>Настройки</h3><div class='item'>Тема: чёрная</div><div class='item'>Анимация: световое сканирование</div>";
+if(name==="Онлайн топ")content.innerHTML="<h3>Онлайн топ</h3><div class='item'>🥇 NumberKing — 12 500</div><div class='item'>🥈 Auto95 — 9 800</div><div class='item'>🥉 PlateMaster — 7 200</div><small>Демо-рейтинг, не реальные игроки.</small>";
+if(name==="Генератор")render();
+}
+render();
+</script>
+</body>
+</html>
